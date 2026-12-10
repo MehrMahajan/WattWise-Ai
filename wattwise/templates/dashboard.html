@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_macros.html" import kpi, alerts, score_ring %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="crumbs">Main dashboard</div>
+    <h1 style="margin:0">Hello, {{ current_user.name.split()[0] }} 👋</h1>
+  </div>
+  <div class="actions" style="display:flex;gap:.5rem">
+    <a class="btn" href="{{ url_for('views.new_site') }}">➕ Add site</a>
+    <a class="btn grad" href="{{ url_for('views.assistant_home') }}">🤖 Ask WattWise AI</a>
+  </div>
+</div>
+
+<div class="grid g4">
+  {{ kpi('Total consumption', totals.units | num ~ ' kWh', 'latest month, all sites', '⚡') }}
+  {{ kpi('Total bill', totals.bill | money, 'tariffs incl. fixed charges & tax', '🧾') }}
+  {{ kpi('Savings found', totals.savings | money, 'per month, from top actions', '💡', 'down') }}
+  {{ kpi('Carbon footprint', (totals.co2 / 1000) | num(1) ~ ' t CO₂', totals.issues ~ ' issue(s) to review', '🌱') }}
+</div>
+
+<h2 style="margin:1.75rem 0 .8rem">Your sites</h2>
+<div class="grid g2">
+  {% for c in cards %}
+  <a class="card sector-card" href="{{ url_for('views.site', site_id=c.site.id) }}">
+    <div style="display:flex;justify-content:space-between;gap:1rem;align-items:flex-start">
+      <div>
+        <div class="muted" style="font-size:.85rem">{{ SECTORS[c.site.sector].icon }} {{ c.site.sector_label }}{% if c.site.city %} · {{ c.site.city }}{% endif %}</div>
+        <h2 style="margin:.15rem 0 .6rem">{{ c.site.name }}</h2>
+        <div style="display:flex;gap:1.5rem;flex-wrap:wrap">
+          <div><div class="muted" style="font-size:.78rem">{{ c.latest_month | month_name }}</div><b style="font-size:1.2rem">{{ c.units | num }} kWh</b></div>
+          <div><div class="muted" style="font-size:.78rem">Bill</div><b style="font-size:1.2rem">{{ c.bill.total | money }}</b></div>
+          <div><div class="muted" style="font-size:.78rem">Change</div>
+            <b style="font-size:1.2rem" class="{{ 'up' if (c.change or 0) > 0 else 'down' }}">{{ c.change | pct }}</b></div>
+        </div>
+        <div style="margin-top:.8rem;display:flex;gap:.4rem;flex-wrap:wrap">
+          {% set highs = c.anomalies | selectattr('severity', 'equalto', 'high') | list %}
+          {% if highs %}<span class="badge high">{{ highs | length }} high-priority issue(s)</span>{% endif %}
+          {% if c.budget_status and c.budget_status.over %}<span class="badge medium">Over budget next month</span>{% endif %}
+          {% if c.savings_potential %}<span class="badge ok">Save {{ c.savings_potential | money }}/mo</span>{% endif %}
+        </div>
+      </div>
+      {{ score_ring(c.score) }}
+    </div>
+    <div class="chart-box short" style="height:110px;margin-top:.8rem"><canvas data-spark='{{ c.series | map(attribute="units") | list | tojson }}' data-labels='{{ c.series | map(attribute="month") | list | tojson }}'></canvas></div>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="grid g2" style="margin-top:1.25rem">
+  <div class="card">
+    <div class="card-head"><h2>🚨 High-priority alerts</h2></div>
+    {{ alerts(high_alerts) }}
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>📊 Consumption by site</h2></div>
+    <div class="chart-box"><canvas id="by-site"></canvas></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  if (!WW.chartDefaults()) return;
+  document.querySelectorAll("canvas[data-spark]").forEach((el) => {
+    const values = JSON.parse(el.dataset.spark), labels = JSON.parse(el.dataset.labels);
+    new Chart(el, { type: "line", data: { labels, datasets: [{ data: values, borderColor: "#10b981", backgroundColor: "#10b98122", fill: true, tension: .4, pointRadius: 0, borderWidth: 2 }] },
+      options: { plugins: { legend: { display: false }, tooltip: { enabled: true } }, scales: { x: { display: false }, y: { display: false, beginAtZero: false } } } });
+  });
+  const cards = {{ cards | map(attribute='site') | map(attribute='name') | list | tojson }};
+  const units = {{ cards | map(attribute='units') | list | tojson }};
+  WW.charts.bar(document.getElementById("by-site"), cards, units, { horizontal: true });
+});
+</script>
+{% endblock %}

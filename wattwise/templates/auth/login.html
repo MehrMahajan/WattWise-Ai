@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block public %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to your WattWise AI dashboard.</p>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div><label for="email">Email</label><input id="email" name="email" type="email" value="{{ email }}" required autofocus autocomplete="email"></div>
+      <div><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>
+      <button class="btn primary" style="width:100%">Log in</button>
+    </form>
+    <div class="demo">🔑 <b>Demo account:</b> <code>demo@wattwise.app</code> / <code>demo1234</code><br>
+      <span class="muted">It includes a sample home, hotel, hostel and factory.</span></div>
+    <p class="muted" style="margin-top:1rem;text-align:center">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block public %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <h1>Create your account</h1>
+    <p class="muted">Free, and you can be set up in under two minutes.</p>
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div><label for="name">Your name</label><input id="name" name="name" value="{{ form.name }}" required autofocus autocomplete="name"></div>
+      <div><label for="email">Email</label><input id="email" name="email" type="email" value="{{ form.email }}" required autocomplete="email"></div>
+      <div><label for="password">Password</label><input id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
+        <div class="hint">At least 8 characters.</div></div>
+      <div>
+        <label>What will you manage first?</label>
+        <div class="sector-pick">
+          {% for key, sec in SECTORS.items() %}
+            <label><input type="radio" name="sector" value="{{ key }}" {{ 'checked' if form.sector == key }}><span>{{ sec.icon }} {{ sec.label }}</span></label>
+          {% endfor %}
+        </div>
+      </div>
+      <button class="btn primary" style="width:100%">Create account</button>
+    </form>
+    <p class="muted" style="margin-top:1rem;text-align:center">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

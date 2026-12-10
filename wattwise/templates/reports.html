@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import score_ring %}
+{% block title %}Reports &amp; Analytics{% endblock %}
+{% block content %}
+<div class="topbar"><div><div class="crumbs">Reports &amp; Analytics</div><h1 style="margin:0">Reports &amp; Analytics</h1></div></div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>📊 Consumption trend: all sites</h2>
+    <div class="chart-box tall"><canvas id="all-trend"></canvas></div>
+  </div>
+  <div class="card">
+    <h2>🏅 Efficiency comparison</h2>
+    <div class="chart-box tall"><canvas id="scores"></canvas></div>
+  </div>
+</div>
+
+<h2 style="margin:1.5rem 0 .8rem">Monthly reports</h2>
+<div class="grid g2">
+  {% for c in snaps %}
+  <div class="card" style="display:flex;justify-content:space-between;gap:1rem;align-items:center">
+    <div>
+      <div class="muted" style="font-size:.85rem">{{ SECTORS[c.site.sector].icon }} {{ c.site.sector_label }}</div>
+      <h2 style="margin:.1rem 0 .4rem">{{ c.site.name }}</h2>
+      <p class="muted" style="margin:0 0 .8rem">{{ c.latest_month | month_name }} · {{ c.units | num }} kWh · {{ c.bill.total | money }} · {{ c.anomalies | length }} issue(s)</p>
+      <a class="btn primary sm" href="{{ url_for('views.report', site_id=c.site.id) }}">Open report →</a>
+      <a class="btn sm" href="{{ url_for('views.assistant', site_id=c.site.id) }}">Ask AI</a>
+    </div>
+    {{ score_ring(c.score) }}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  if (!WW.chartDefaults()) return;
+  const snaps = {{ snaps | map(attribute='series') | list | tojson }};
+  const names = {{ snaps | map(attribute='site') | map(attribute='name') | list | tojson }};
+  const scores = {{ snaps | map(attribute='score') | map(attribute='score') | list | tojson }};
+  const months = [...new Set(snaps.flat().map((r) => r.month))].sort();
+  WW.charts.line(document.getElementById("all-trend"), months, snaps.map((s, i) => ({
+    label: names[i], data: months.map((m) => (s.find((r) => r.month === m) || {}).units ?? null), spanGaps: true,
+  })), { extra: { scales: { y: { type: "logarithmic", title: { display: true, text: "kWh (log scale)" } } } } });
+  WW.charts.bar(document.getElementById("scores"), names, scores, {
+    colors: scores.map((v) => (v >= 70 ? "#10b981" : v >= 55 ? "#f59e0b" : "#ef4444")) });
+});
+</script>
+{% endblock %}

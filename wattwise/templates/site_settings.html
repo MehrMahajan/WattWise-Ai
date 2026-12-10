@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import site_header %}
+{% block title %}Settings · {{ s.name }}{% endblock %}
+{% block content %}
+{{ site_header(s, info, active) }}
+<form method="post" class="grid g2">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="card stack">
+    <h2>🏷 Site details</h2>
+    <div><label for="name">Name</label><input id="name" name="name" value="{{ s.name }}" required></div>
+    <div><label for="city">City</label><input id="city" name="city" value="{{ s.city or '' }}"></div>
+    <div class="row">
+      <div><label for="occupants">{{ info.occupants_label }}</label><input id="occupants" name="occupants" type="number" min="0" value="{{ s.occupants if s.occupants is not none }}"></div>
+      <div><label for="budget">Monthly budget</label><input id="budget" name="budget" type="number" min="0" step="any" value="{{ s.budget if s.budget is not none }}"></div>
+    </div>
+    <div><label for="contract_kw">Contract demand (kW)</label><input id="contract_kw" name="contract_kw" type="number" min="0" step="any" value="{{ s.contract_kw if s.contract_kw is not none }}">
+      <div class="hint">Sanctioned load. Used for peak-demand alerts in industry and hospitality.</div></div>
+  </div>
+  <div class="card stack">
+    <h2>💲 Tariff</h2>
+    <p class="muted" style="font-size:.88rem">Copy these from your electricity bill. Leave the last slab's limit empty, meaning "and above".</p>
+    <table>
+      <tr><th>Up to (units)</th><th>Rate per unit</th></tr>
+      {% for limit, rate in s.tariff.slabs + [[None, None]] %}
+      <tr><td><input name="slab_limit" type="number" step="any" min="0" value="{{ limit if limit is not none }}" placeholder="{{ 'no limit' if loop.last or limit is none else '' }}"></td>
+          <td><input name="slab_rate" type="number" step="any" min="0" value="{{ rate if rate is not none }}" placeholder="{{ 'add slab' if loop.last else '' }}"></td></tr>
+      {% endfor %}
+    </table>
+    <div class="row">
+      <div><label for="fixed">Fixed charge / month</label><input id="fixed" name="fixed_charge" type="number" step="any" min="0" value="{{ s.tariff.fixed_charge }}"></div>
+      <div><label for="demand">Demand charge per kW</label><input id="demand" name="demand_charge" type="number" step="any" min="0" value="{{ s.tariff.demand_charge }}"></div>
+      <div><label for="tax">Tax / duty %</label><input id="tax" name="tax_percent" type="number" step="any" min="0" max="100" value="{{ s.tariff.tax_percent }}"></div>
+    </div>
+  </div>
+  <div class="span2"><button class="btn primary">Save settings</button></div>
+</form>
+
+<div class="card" style="margin-top:1.5rem;border-color:rgba(225,29,72,.35)">
+  <h2 class="up">Danger zone</h2>
+  <p class="muted">Deleting a site permanently removes its equipment, readings, reports and chat history. This cannot be undone.</p>
+  <form method="post" action="{{ url_for('views.delete_site', site_id=s.id) }}" class="row" style="max-width:560px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div><label for="confirm_name">Type <b>{{ s.name }}</b> to confirm</label><input id="confirm_name" name="confirm_name" autocomplete="off"></div>
+    <div><button class="btn danger">Delete site</button></div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% macro site_header(s, info, active) %}
+<div class="topbar">
+  <div>
+    <div class="crumbs"><a href="{{ url_for('views.sector', sector=s.sector) }}">{{ info.icon }} {{ info.label }}</a>{% if s.city %} · {{ s.city }}{% endif %}</div>
+    <div class="page-title"><h1 style="margin:0">{{ s.name }}</h1></div>
+  </div>
+  <div class="actions" style="display:flex;gap:.5rem;flex-wrap:wrap">
+    <a class="btn grad" href="{{ url_for('views.assistant', site_id=s.id) }}">🤖 Ask WattWise AI</a>
+    <a class="btn" href="{{ url_for('views.report', site_id=s.id) }}">📑 Report</a>
+  </div>
+</div>
+<nav class="tabs">
+  {% set tabs = [('overview','views.site','Overview'), ('equipment','views.equipment','Equipment & Areas' if s.sector != 'home' else 'Appliances'),
+                 ('readings','views.readings','Meter Readings'), ('assistant','views.assistant','AI Assistant'),
+                 ('whatif','views.whatif','What-If Simulator'), ('report','views.report','Report'),
+                 ('settings','views.site_settings','Settings & Tariff')] %}
+  {% for key, endpoint, label in tabs %}
+    <a href="{{ url_for(endpoint, site_id=s.id) }}" class="{{ 'active' if active == key }}">{{ label }}</a>
+  {% endfor %}
+</nav>
+{% endmacro %}
+
+{% macro kpi(label, value, sub='', icon='', cls='') %}
+<div class="card kpi">
+  {% if icon %}<div class="icon">{{ icon }}</div>{% endif %}
+  <div class="label">{{ label }}</div>
+  <div class="value {{ cls }}">{{ value }}</div>
+  {% if sub %}<div class="sub">{{ sub | safe }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro change(v) -%}
+  {%- if v is none -%}<span class="muted">first month</span>
+  {%- elif v > 0 -%}<span class="up">▲ {{ v | pct }}</span> vs last month
+  {%- else -%}<span class="down">▼ {{ v | pct }}</span> vs last month{%- endif -%}
+{%- endmacro %}
+
+{% macro alerts(items, limit=6) %}
+  {% if items %}
+    {% for a in items[:limit] %}
+      <div class="alert {{ a.severity }}">
+        <div class="sev"></div>
+        <div>
+          <div class="title">{{ a.title }} <span class="badge {{ a.severity }}">{{ a.severity }}</span>
+            {% if a.site %}<span class="badge">{{ a.site.name }}</span>{% endif %}</div>
+          <div class="detail">{{ a.detail }}</div>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty"><div class="big">✅</div>No unusual consumption detected.</div>
+  {% endif %}
+{% endmacro %}
+
+{% macro recs(items, limit=5) %}
+  {% if items %}
+    {% for r in items[:limit] %}
+      <div class="rec">
+        <div><b>{{ r.title }}</b><div class="muted" style="font-size:.88rem">{{ r.detail }}</div></div>
+        <div class="money">{{ r.money_saved | money }}<div class="muted" style="font-size:.75rem;font-weight:500">per month</div></div>
+        <div class="meta">
+          <span class="badge">⚡ {{ r.kwh_saved | num }} kWh</span>
+          <span class="badge ok">{{ r.yearly_saving | money }}/yr</span>
+          {% if r.cost %}<span class="badge">💰 cost {{ r.cost | money }}</span>
+            {% if r.payback_months %}<span class="badge low">⏱ payback {{ r.payback_months | num(1) }} mo</span>{% endif %}
+          {% else %}<span class="badge ok">no cost</span>{% endif %}
+          <span class="badge">🌱 {{ r.co2_kg_year | num }} kg CO₂/yr</span>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty">Add equipment and readings to get personalised recommendations.</div>
+  {% endif %}
+{% endmacro %}
+
+{% macro score_ring(score) %}
+  {% set color = '#10b981' if score.score >= 70 else '#f59e0b' if score.score >= 55 else '#e11d48' %}
+  <div class="score-ring" style="--v: {{ score.score }}; --ring: {{ color }}">
+    <div><div><b>{{ score.score }}</b><span>Grade {{ score.grade }}</span></div></div>
+  </div>
+{% endmacro %}

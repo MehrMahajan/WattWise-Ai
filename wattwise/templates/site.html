@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% from "_macros.html" import site_header, kpi, change, alerts, recs, score_ring %}
+{% block title %}{{ s.name }}{% endblock %}
+{% block content %}
+{{ site_header(s, info, active) }}
+
+{% if not s.devices and not s.readings %}
+<div class="card empty">
+  <div class="big">🚀</div>
+  <h2>Let's set up {{ s.name }}</h2>
+  <p>Add your {{ 'appliances' if s.sector == 'home' else 'rooms, floors and equipment' if s.sector in ('hospitality','hostel') else 'machines and production lines' }}
+     and at least one monthly meter reading to unlock analytics and AI insights.</p>
+  <div style="display:flex;gap:.5rem;justify-content:center">
+    <a class="btn primary" href="{{ url_for('views.equipment', site_id=s.id) }}">Add equipment</a>
+    <a class="btn" href="{{ url_for('views.readings', site_id=s.id) }}">Add a reading</a>
+  </div>
+</div>
+{% else %}
+
+{# ---------- KPI row ---------- #}
+<div class="grid g4">
+  {{ kpi('Consumption · ' ~ (snap.latest_month | month_name if snap.latest_month else 'estimate'), snap.units | num ~ ' kWh', change(snap.change), '⚡') }}
+  {{ kpi('Bill', snap.bill.total | money, 'energy ' ~ (snap.bill.energy | money) ~ ' · fixed ' ~ (snap.bill.fixed | money) ~ (' · demand ' ~ (snap.bill.demand | money) if snap.bill.demand else '') ~ ' · tax ' ~ (snap.bill.tax | money), '🧾') }}
+  {% if snap.forecast.ok %}
+    {% set nf = snap.forecast.points[0] %}
+    {{ kpi('Forecast · ' ~ (nf.month | month_name), nf.bill | money, nf.units | num ~ ' kWh (' ~ (nf.low | num) ~ '–' ~ (nf.high | num) ~ ') · ' ~ snap.forecast.direction, '🔮') }}
+  {% else %}
+    {{ kpi('Forecast', '—', 'needs 2+ months of readings', '🔮') }}
+  {% endif %}
+  {% set it = snap.intensity %}
+  {{ kpi(it.label, (it.value | num(2 if s.sector == 'industry' else 0)) if it.value is not none else '—',
+         ('benchmark: good ≤ ' ~ it.good ~ ', typical ' ~ it.typical) if it.good else ('set ' ~ (info.occupants_label | lower) ~ ' in Settings' if it.value is none and s.sector != 'industry' else 'tracked against your own history'),
+         '📏', 'up' if it.status == 'high' else 'down' if it.status == 'good' else '') }}
+</div>
+
+{% if snap.budget_status %}
+  {% set b = snap.budget_status %}
+  <div class="alert {{ 'high' if b.over else 'low' }}" style="margin-top:1rem">
+    <div class="sev"></div>
+    <div>
+      <div class="title">{{ '⚠ Budget alert' if b.over else '✅ On track for your budget' }}</div>
+      <div class="detail">Next month's predicted bill is <b>{{ b.predicted | money }}</b>, which is
+        <b>{{ b.difference | money }} {{ 'over' if b.over else 'under' }}</b> your {{ b.budget | money }} budget.
+        {% if b.over %}To stay within budget, keep usage under <b>{{ b.max_units | num }} kWh</b>.{% endif %}</div>
+    </div>
+  </div>
+{% endif %}
+
+{# ---------- Trend + score ---------- #}
+<div class="grid g3" style="margin-top:1.1rem">
+  <div class="card span2">
+    <div class="card-head"><h2>📈 Monthly consumption &amp; forecast</h2>
+      <span class="muted" style="font-size:.85rem">{{ snap.forecast.method if snap.forecast.ok else '' }}</span></div>
+    <div class="chart-box tall"><canvas id="trend"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>🏅 Efficiency score</h2></div>
+    <div style="display:flex;justify-content:center;margin:.5rem 0 1rem">{{ score_ring(snap.score) }}</div>
+    {% for r in snap.score.reasons %}
+      <div style="display:flex;justify-content:space-between;gap:.5rem;font-size:.88rem;padding:.3rem 0;border-bottom:1px solid var(--border)">
+        <span>{{ r.reason }}</span><b class="{{ 'up' if r.points < 0 else 'down' }}">{{ '%+d' % r.points }}</b></div>
+    {% else %}
+      <p class="muted" style="text-align:center">No deductions. Excellent!</p>
+    {% endfor %}
+    <a class="btn sm" style="margin-top:.8rem;width:100%" href="{{ url_for('views.assistant', site_id=s.id) }}">Ask AI how to improve →</a>
+  </div>
+</div>
+
+{# ---------- Sector-specific panels ---------- #}
+{% if s.sector in ('hospitality', 'hostel') and snap.areas %}
+<div class="grid g3" style="margin-top:1.1rem">
+  <div class="card span2">
+    <div class="card-head">
+      <h2>🗺 {{ 'Room' if s.sector == 'hospitality' else 'Floor & room' }} heatmap</h2>
+      <div class="legend"><span><i style="background:hsl(150,75%,88%)"></i>low</span><span><i style="background:hsl(75,75%,74%)"></i>medium</span><span><i style="background:hsl(0,75%,60%)"></i>high</span>
+        <span class="muted">{{ snap.areas_month | month_name if snap.areas_month else 'estimated from equipment' }}</span></div>
+    </div>
+    {% set rooms = snap.areas | selectattr('kind', 'equalto', 'room') | list %}
+    {% set maxk = (rooms | map(attribute='kwh') | max) if rooms else 0 %}
+    {% for fl in snap.floors %}
+      <div class="floor-row">
+        <div><b>{{ fl.label }}</b><div class="muted" style="font-size:.8rem">{{ fl.kwh | num }} kWh{% if fl.per_room %} · {{ fl.per_room | num }}/room{% endif %}</div></div>
+        <div class="heatmap">
+          {% for a in snap.areas if a.floor == fl.floor %}
+            <div class="cell {{ '' if a.occupied or a.kind != 'room' else 'vacant' }}" data-heat="{{ a.kwh }}" data-max="{{ maxk if a.kind == 'room' else a.kwh * 1.6 }}"
+                 title="{{ a.name }} · {{ a.kwh | num }} kWh · {{ a.source }}">
+              <b>{{ a.name | replace('Room ', '') }}</b>{{ a.kwh | num }} kWh{% if a.kind == 'common' %}<br><small>common</small>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="card">
+    {% set occ = snap.occupancy %}
+    <div class="card-head"><h2>🛏 Occupied vs vacant</h2></div>
+    <div class="chart-box short"><canvas id="occ"></canvas></div>
+    <p style="margin-top:.8rem;font-size:.9rem">
+      <b>{{ occ.occupied_rooms }}</b> occupied rooms average <b>{{ occ.occupied_avg | num }} kWh</b>;
+      <b>{{ occ.vacant_rooms }}</b> vacant rooms average <b class="{{ 'up' if occ.vacant_avg > occ.occupied_avg * 0.3 }}">{{ occ.vacant_avg | num }} kWh</b>.
+    </p>
+    <p class="muted" style="font-size:.85rem">Common areas: {{ snap.common.common_kwh | num }} kWh ({{ snap.common.common_share | num(1) }}% of metered areas).</p>
+  </div>
+</div>
+<div class="card" style="margin-top:1.1rem">
+  <div class="card-head"><h2>🏢 Floor comparison</h2></div>
+  <div class="chart-box"><canvas id="floors"></canvas></div>
+</div>
+{% endif %}
+
+{% if s.sector == 'industry' %}
+<div class="grid g2" style="margin-top:1.1rem">
+  <div class="card">
+    <div class="card-head"><h2>🏭 Energy vs production</h2><span class="muted" style="font-size:.85rem">kWh per unit (line)</span></div>
+    <div class="chart-box"><canvas id="sec"></canvas></div>
+  </div>
+  <div class="card">
+    {% set p = snap.peak %}
+    <div class="card-head"><h2>📉 Load profile &amp; peak demand</h2>
+      {% if p.utilisation %}<span class="badge {{ 'high' if p.utilisation > 90 else 'medium' if p.utilisation > 75 else 'ok' }}">{{ p.utilisation | num }}% of contract</span>{% endif %}</div>
+    {% if p.has_profile %}
+      <div class="chart-box short"><canvas id="profile"></canvas></div>
+      <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:.7rem;font-size:.9rem">
+        <div><span class="muted">Peak</span><br><b>{{ p.peak_kw | num }} kW</b> <small class="muted">{{ p.peak_at[11:] }}</small></div>
+        <div><span class="muted">Average</span><br><b>{{ p.average_kw | num }} kW</b></div>
+        <div><span class="muted">Load factor</span><br><b>{{ p.load_factor | num }}%</b></div>
+        <div><span class="muted">Night base</span><br><b>{{ p.night_base_kw | num }} kW</b></div>
+      </div>
+    {% else %}
+      <div class="empty">Upload a 15-minute load profile CSV in <a href="{{ url_for('views.readings', site_id=s.id) }}#import">Meter Readings</a> to analyse peak demand.
+        {% if p.peak_kw %}<br>Latest recorded peak: <b>{{ p.peak_kw | num }} kW</b>.{% endif %}</div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{# ---------- Breakdown ---------- #}
+<div class="grid g3" style="margin-top:1.1rem">
+  <div class="card">
+    <div class="card-head"><h2>🧩 By category</h2></div>
+    <div class="chart-box"><canvas id="cats"></canvas></div>
+  </div>
+  <div class="card span2">
+    <div class="card-head"><h2>🔌 Top {{ 'appliances' if s.sector == 'home' else 'machines' if s.sector == 'industry' else 'equipment' }}</h2>
+      <a class="btn sm" href="{{ url_for('views.equipment', site_id=s.id) }}">Manage →</a></div>
+    <div class="table-wrap"><table>
+      <tr><th>Name</th>{% if s.areas %}<th>Area</th>{% endif %}<th class="num">kWh</th><th>Share</th><th class="num">Cost</th></tr>
+      {% for d in snap.devices[:8] %}
+      <tr>
+        <td>{{ d.icon }} {{ d.name }} {% if d.source == 'metered' %}<span class="badge low">metered</span>{% endif %}</td>
+        {% if s.areas %}<td class="muted">{{ d.area or '—' }}</td>{% endif %}
+        <td class="num">{{ d.kwh | num }}</td>
+        <td style="min-width:120px"><div class="bar"><span style="width:{{ d.share }}%"></span></div><small class="muted">{{ d.share | num(1) }}%</small></td>
+        <td class="num">{{ d.cost | money }}</td>
+      </tr>
+      {% endfor %}
+    </table></div>
+    {% if snap.estimated_units and snap.units_source == 'meter' %}
+      <p class="hint">Equipment list explains {{ snap.estimated_units | num }} of {{ snap.units | num }} kWh metered.</p>
+    {% endif %}
+  </div>
+</div>
+
+{# ---------- Anomalies + recommendations ---------- #}
+<div class="grid g2" style="margin-top:1.1rem">
+  <div class="card">
+    <div class="card-head"><h2>🚨 Unusual consumption</h2><span class="badge">{{ snap.anomalies | length }} found</span></div>
+    {{ alerts(snap.anomalies, 6) }}
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>💡 Top recommendations</h2>
+      <a class="btn sm" href="{{ url_for('views.whatif', site_id=s.id) }}">Simulate →</a></div>
+    {{ recs(snap.recommendations, 5) }}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  if (!WW.chartDefaults()) return;
+  const snap = {{ {'series': snap.series, 'forecast': snap.forecast, 'categories': snap.categories,
+                   'floors': snap.get('floors'), 'occupancy': snap.get('occupancy'), 'peak': snap.get('peak')} | tojson }};
+  const $ = (id) => document.getElementById(id);
+
+  if ($("trend")) {
+    const months = snap.series.map((r) => r.month);
+    const fc = snap.forecast.ok ? snap.forecast.points : [];
+    const labels = months.concat(fc.map((p) => p.month));
+    const actual = snap.series.map((r) => r.units).concat(fc.map(() => null));
+    const pad = snap.series.map(() => null);
+    if (snap.series.length && fc.length) pad[pad.length - 1] = snap.series[snap.series.length - 1].units;
+    const forecast = pad.concat(fc.map((p) => p.units));
+    const low = pad.concat(fc.map((p) => p.low)), high = pad.concat(fc.map((p) => p.high));
+    WW.charts.line($("trend"), labels, [
+      { label: "Actual kWh", data: actual, fill: true },
+      { label: "Forecast", data: forecast, borderDash: [6, 4], color: "#f59e0b" },
+      { label: "Range high", data: high, color: "#f59e0b", borderWidth: 0, pointRadius: 0, fill: "+1", backgroundColor: "#f59e0b22" },
+      { label: "Range low", data: low, color: "#f59e0b", borderWidth: 0, pointRadius: 0 },
+    ], { extra: { plugins: { legend: { labels: { filter: (i) => !i.text.startsWith("Range") } } } } });
+  }
+  if ($("cats") && snap.categories.length) {
+    WW.charts.doughnut($("cats"), snap.categories.map((c) => c.icon + " " + c.label), snap.categories.map((c) => c.kwh));
+  }
+  if ($("occ") && snap.occupancy) {
+    WW.charts.bar($("occ"), ["Occupied (avg)", "Vacant (avg)"], [snap.occupancy.occupied_avg, snap.occupancy.vacant_avg],
+      { colors: ["#10b981", "#ef4444"] });
+  }
+  if ($("floors") && snap.floors) {
+    new Chart($("floors"), { type: "bar", data: { labels: snap.floors.map((f) => f.label), datasets: [
+      { label: "Rooms kWh", data: snap.floors.map((f) => f.kwh - f.common_kwh), backgroundColor: "#10b981", borderRadius: 6, stack: "a" },
+      { label: "Common areas kWh", data: snap.floors.map((f) => f.common_kwh), backgroundColor: "#f59e0b", borderRadius: 6, stack: "a" }] },
+      options: { scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } } });
+  }
+  if ($("sec")) {
+    const rows = snap.series.filter((r) => r.production);
+    WW.charts.combo($("sec"), rows.map((r) => r.month), rows.map((r) => r.units), rows.map((r) => r.intensity),
+      { barLabel: "kWh", lineLabel: "kWh per unit" });
+  }
+  if ($("profile") && snap.peak && snap.peak.has_profile) {
+    const hrs = [...Array(24).keys()].map((h) => String(h).padStart(2, "0") + ":00");
+    const ds = [{ label: "Avg kW", data: snap.peak.hourly, fill: true }];
+    if (snap.peak.contract_kw) ds.push({ label: "Contract demand", data: hrs.map(() => snap.peak.contract_kw), color: "#ef4444", borderDash: [5, 4], pointRadius: 0 });
+    WW.charts.line($("profile"), hrs, ds);
+  }
+});
+</script>
+{% endblock %}

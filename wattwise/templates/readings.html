@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "_macros.html" import site_header %}
+{% block title %}Readings · {{ s.name }}{% endblock %}
+{% block content %}
+{{ site_header(s, info, active) }}
+
+<div class="grid g3">
+  <div class="card span2">
+    <div class="card-head"><h2>🧾 Monthly meter readings</h2><span class="muted">{{ s.readings | length }} month(s)</span></div>
+    {% if snap.series %}
+    <div class="table-wrap"><table>
+      <tr><th>Month</th><th class="num">kWh</th><th class="num">Bill</th><th class="num">Change</th>
+        {% if s.sector == 'industry' %}<th class="num">Production</th><th class="num">kWh/unit</th>{% endif %}
+        {% if s.sector in ('hospitality','hostel') %}<th class="num">Occupancy</th>{% endif %}
+        {% if s.sector in ('industry','hospitality') %}<th class="num">Peak kW</th>{% endif %}<th></th></tr>
+      {% for r in snap.series | reverse %}
+      {% set raw = (s.readings | selectattr('month', 'equalto', r.month) | first) %}
+      <tr>
+        <td><b>{{ r.month | month_name }}</b></td><td class="num">{{ r.units | num }}</td><td class="num">{{ r.bill | money }}</td>
+        <td class="num {{ 'up' if (r.change or 0) > 0 else 'down' }}">{{ r.change | pct }}</td>
+        {% if s.sector == 'industry' %}<td class="num">{{ r.production | num }}</td><td class="num">{{ r.intensity | num(3) }}</td>{% endif %}
+        {% if s.sector in ('hospitality','hostel') %}<td class="num">{{ r.occupancy | num }}{{ '%' if r.occupancy is not none }}</td>{% endif %}
+        {% if s.sector in ('industry','hospitality') %}<td class="num">{{ r.peak_kw | num }}</td>{% endif %}
+        <td><form method="post" action="{{ url_for('views.delete_reading', site_id=s.id, reading_id=raw.id) }}" data-confirm="Delete the reading for {{ r.month }}?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn sm ghost danger">🗑</button></form></td>
+      </tr>
+      {% endfor %}
+    </table></div>
+    {% else %}
+      <div class="empty"><div class="big">🧾</div>No readings yet. Add your latest electricity bill or meter reading.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>➕ Add / update a month</h2>
+    <form method="post" action="{{ url_for('views.add_reading', site_id=s.id) }}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div><label for="month">Month</label><input id="month" name="month" type="month" value="{{ this_month }}" required></div>
+      <div><label for="units">Units used (kWh)</label><input id="units" name="units" type="number" step="any" min="0" placeholder="from your bill"></div>
+      <div class="muted" style="font-size:.82rem;text-align:center">or enter meter readings</div>
+      <div class="row">
+        <div><label for="prev">Previous</label><input id="prev" name="previous" type="number" step="any" min="0"></div>
+        <div><label for="curr">Current</label><input id="curr" name="current" type="number" step="any" min="0"></div>
+      </div>
+      {% if s.sector == 'industry' %}
+        <div><label for="production">Units produced</label><input id="production" name="production" type="number" step="any" min="0"></div>
+      {% endif %}
+      {% if s.sector in ('hospitality','hostel') %}
+        <div><label for="occupancy">Average occupancy (%)</label><input id="occupancy" name="occupancy" type="number" step="any" min="0" max="100"></div>
+      {% endif %}
+      {% if s.sector in ('industry','hospitality') %}
+        <div><label for="peak">Maximum demand (kW)</label><input id="peak" name="peak_kw" type="number" step="any" min="0"></div>
+      {% endif %}
+      <button class="btn primary">Save reading</button>
+      <p class="hint">Saving a month that already exists updates it.</p>
+    </form>
+  </div>
+</div>
+
+{% if s.areas or s.sector == 'industry' %}
+<div class="card" style="margin-top:1.1rem" id="sub">
+  <h2>📟 Sub-meter reading ({{ 'machine or line' if s.sector == 'industry' else 'room, floor or area' }})</h2>
+  <p class="muted">If a room, floor or machine has its own meter, enter its monthly units here. Metered values replace estimates in comparisons and anomaly checks.</p>
+  <form method="post" action="{{ url_for('views.add_sub_reading', site_id=s.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="row">
+      <div><label for="target">Meter for</label><select id="target" name="target" required>
+        {% if s.areas %}<optgroup label="Areas">{% for a in s.areas %}<option value="area:{{ a.id }}">{{ a.name }}</option>{% endfor %}</optgroup>{% endif %}
+        {% if s.devices %}<optgroup label="Equipment / machines">{% for d in s.devices %}<option value="device:{{ d.id }}">{{ d.name }}</option>{% endfor %}</optgroup>{% endif %}
+      </select></div>
+      <div><label for="smonth">Month</label><input id="smonth" name="month" type="month" value="{{ this_month }}" required></div>
+      <div><label for="sunits">Units (kWh)</label><input id="sunits" name="units" type="number" step="any" min="0" required></div>
+      <div><button class="btn primary" style="width:100%">Save</button></div>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+<div class="card" style="margin-top:1.1rem" id="import">
+  <h2>📥 Import from CSV</h2>
+  <div class="grid g2">
+    <form method="post" action="{{ url_for('views.import_csv', site_id=s.id) }}" enctype="multipart/form-data" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="kind" value="monthly">
+      <div><label>Monthly readings</label><input type="file" name="file" accept=".csv" required>
+        <div class="hint">Columns: <code>month,units</code>, optionally <code>production,occupancy,peak_kw</code>. Example row: <code>2026-10,412</code></div></div>
+      <button class="btn">Import monthly readings</button>
+    </form>
+    <form method="post" action="{{ url_for('views.import_csv', site_id=s.id) }}" enctype="multipart/form-data" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="kind" value="profile">
+      <div><label>Load profile (peak demand analysis)</label><input type="file" name="file" accept=".csv" required>
+        <div class="hint">Columns: <code>timestamp,kw</code>, e.g. <code>2026-11-03 14:15,412.5</code>. 15-minute smart-meter data works best. This replaces the existing profile.</div></div>
+      <button class="btn">Import load profile</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

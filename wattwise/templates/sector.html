@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import score_ring %}
+{% block title %}{{ info.label }}{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <div class="crumbs">Sector</div>
+    <div class="page-title"><span class="emoji">{{ info.icon }}</span><h1 style="margin:0">{{ info.label }} Energy Management</h1></div>
+    <p class="muted" style="margin:.3rem 0 0">{{ info.tagline }}</p>
+  </div>
+  <a class="btn primary" href="{{ url_for('views.new_site', sector=sector) }}">➕ Add {{ info.label | lower }} site</a>
+</div>
+{% if snaps %}
+<div class="grid g2">
+  {% for c in snaps %}
+  <a class="card sector-card" href="{{ url_for('views.site', site_id=c.site.id) }}" style="display:flex;justify-content:space-between;gap:1rem">
+    <div>
+      <h2>{{ c.site.name }}</h2>
+      <p class="muted">{{ c.units | num }} kWh · {{ c.bill.total | money }} · {{ c.anomalies | length }} issue(s)</p>
+    </div>
+    {{ score_ring(c.score) }}
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty">
+  <div class="big">{{ info.icon }}</div>
+  <h2>No {{ info.label | lower }} sites yet</h2>
+  <p>Add one to get a dashboard, analytics and AI advice built for {{ info.label | lower }}.</p>
+  <a class="btn primary" href="{{ url_for('views.new_site', sector=sector) }}">Add your first site</a>
+</div>
+{% endif %}
+{% endblock %}

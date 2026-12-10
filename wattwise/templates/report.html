@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "_macros.html" import site_header, kpi, alerts, recs, score_ring %}
+{% block title %}Report · {{ s.name }}{% endblock %}
+{% block content %}
+<div class="no-print">{{ site_header(s, info, active) }}</div>
+
+<div class="report-page stack">
+  <div class="report-head">
+    <div>
+      <div class="muted">⚡ WattWise AI · {{ info.label }} Energy Report</div>
+      <h1 style="margin:.2rem 0">{{ s.name }}</h1>
+      <div class="muted">{{ snap.latest_month | month_name if snap.latest_month else 'Equipment estimate' }}{% if s.city %} · {{ s.city }}{% endif %} · generated {{ generated }}</div>
+    </div>
+    <div style="display:flex;gap:1rem;align-items:center">
+      {{ score_ring(snap.score) }}
+      <button class="btn no-print" data-action="print">🖨 Print / Save PDF</button>
+    </div>
+  </div>
+
+  <div class="grid g4">
+    {{ kpi('Consumption', snap.units | num ~ ' kWh', (snap.change | pct) ~ ' vs last month' if snap.change is not none else '') }}
+    {{ kpi('Bill', snap.bill.total | money, 'incl. ' ~ (snap.bill.tax | money) ~ ' tax') }}
+    {{ kpi('Savings identified', snap.savings_potential | money, 'per month') }}
+    {{ kpi('CO₂ emitted', snap.co2_kg | num ~ ' kg', 'grid factor 0.71 kg/kWh') }}
+  </div>
+
+  <div class="card ai-summary" data-report-summary data-url="{{ url_for('api.report_summary', site_id=s.id) }}">
+    <div class="card-head"><h2>🤖 Executive summary</h2>
+      <div style="display:flex;gap:.5rem;align-items:center"><span class="badge ai mode">…</span>
+        <button class="btn sm no-print" type="button">↻ Regenerate</button></div></div>
+    <div class="summary-body"></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card"><h2>📈 Monthly history</h2><div class="chart-box short"><canvas id="r-trend"></canvas></div></div>
+    <div class="card"><h2>🧩 Consumption by category</h2><div class="chart-box short"><canvas id="r-cats"></canvas></div></div>
+  </div>
+
+  <div class="card">
+    <h2>🔌 Top consumers</h2>
+    <table>
+      <tr><th>Name</th><th>Category</th><th class="num">kWh</th><th class="num">Share</th><th class="num">Cost</th></tr>
+      {% for d in snap.devices[:10] %}
+      <tr><td>{{ d.name }}</td><td class="muted">{{ d.category_label }}</td><td class="num">{{ d.kwh | num }}</td><td class="num">{{ d.share | num(1) }}%</td><td class="num">{{ d.cost | money }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  {% if snap.floors %}
+  <div class="card">
+    <h2>🏢 Floor summary</h2>
+    <table>
+      <tr><th>Floor</th><th class="num">kWh</th><th class="num">Rooms</th><th class="num">Per room</th><th class="num">Common areas</th></tr>
+      {% for f in snap.floors %}<tr><td>{{ f.label }}</td><td class="num">{{ f.kwh | num }}</td><td class="num">{{ f.rooms }}</td><td class="num">{{ f.per_room | num }}</td><td class="num">{{ f.common_kwh | num }}</td></tr>{% endfor %}
+    </table>
+    {% if snap.occupancy.vacant_rooms %}<p class="hint">Vacant rooms used {{ snap.occupancy.vacant_total | num }} kWh in total ({{ snap.occupancy.vacant_avg | num }} kWh each on average).</p>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if snap.peak and snap.peak.peak_kw %}
+  <div class="card">
+    <h2>📉 Demand</h2>
+    <p>Peak demand <b>{{ snap.peak.peak_kw | num }} kW</b>{% if snap.peak.peak_at %} at {{ snap.peak.peak_at }}{% endif %}{% if snap.peak.load_factor %}, load factor {{ snap.peak.load_factor | num }}%{% endif %}{% if snap.peak.utilisation %}, {{ snap.peak.utilisation | num }}% of the {{ snap.peak.contract_kw | num }} kW contract demand{% endif %}.
+      Demand charges this month: <b>{{ snap.bill.demand | money }}</b>.</p>
+  </div>
+  {% endif %}
+
+  <div class="grid g2">
+    <div class="card"><h2>🚨 Issues detected</h2>{{ alerts(snap.anomalies, 10) }}</div>
+    <div class="card"><h2>💡 Recommended actions</h2>{{ recs(snap.recommendations, 8) }}</div>
+  </div>
+
+  <p class="muted" style="font-size:.8rem;text-align:center">Figures come from meter readings where available and from equipment ratings otherwise.
+    Savings use this site's tariff ({{ snap.site.sector_label }}), including slabs, fixed charges, demand charges and tax.</p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  if (!WW.chartDefaults()) return;
+  const series = {{ snap.series | tojson }}, cats = {{ snap.categories | tojson }};
+  if (series.length) WW.charts.bar(document.getElementById("r-trend"), series.map((r) => r.month), series.map((r) => r.units), { colors: series.map(() => "#10b981") });
+  if (cats.length) WW.charts.doughnut(document.getElementById("r-cats"), cats.map((c) => c.label), cats.map((c) => c.kwh));
+});
+</script>
+{% endblock %}

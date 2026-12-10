@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="topbar"><div><div class="crumbs">Settings</div><h1 style="margin:0">Profile &amp; settings</h1></div></div>
+<div class="grid g2">
+  <form method="post" class="card stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="profile">
+    <h2>👤 Your profile</h2>
+    <div><label for="name">Name</label><input id="name" name="name" value="{{ current_user.name }}" required></div>
+    <div><label>Email</label><input value="{{ current_user.email }}" disabled></div>
+    <div><label for="currency">Currency symbol</label>
+      <select id="currency" name="currency">
+        {% for c in ['₹', '$', '€', '£', 'Rs', 'AED', 'SAR'] %}<option {{ 'selected' if current_user.currency == c }}>{{ c }}</option>{% endfor %}
+      </select></div>
+    <p class="muted" style="font-size:.88rem">{{ stats.sites }} site(s) · AI: {{ 'Claude connected' if ai_enabled else 'offline analyst mode' }}</p>
+    <button class="btn primary">Save profile</button>
+  </form>
+  <form method="post" class="card stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="password">
+    <h2>🔒 Change password</h2>
+    <div><label for="cp">Current password</label><input id="cp" name="current_password" type="password" required autocomplete="current-password"></div>
+    <div><label for="np">New password</label><input id="np" name="new_password" type="password" minlength="8" required autocomplete="new-password"></div>
+    <button class="btn">Change password</button>
+  </form>
+</div>
+{% endblock %}

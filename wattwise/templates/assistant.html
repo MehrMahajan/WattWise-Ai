@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_macros.html" import site_header %}
+{% block title %}AI Assistant · {{ s.name }}{% endblock %}
+{% block content %}
+{{ site_header(s, info, active) }}
+
+{% set prompts = {
+  'home': ['Why is my electricity bill so high?', 'What will my bill be next month?', 'Which appliance should I replace first?',
+           'What if I run the AC 2 hours less every day?', 'Compare this month with last month', 'Is anything wasting electricity?'],
+  'hospitality': ['Which rooms use unusually high energy?', 'How much are vacant rooms costing us?', 'Compare consumption across floors',
+                  'What are the top 3 actions to cut our bill?', 'Predict next month\'s bill', 'Write a short monthly energy summary for management'],
+  'hostel': ['Which floor uses the most electricity?', 'Are any rooms far above normal?', 'How much do common areas use?',
+             'What if every room fan switched to BLDC?', 'Predict next month\'s bill', 'Give me 5 tips to share with residents'],
+  'industry': ['Why did energy per unit produced increase?', 'Analyse our peak demand', 'Which machines need optimisation?',
+               'What if we shave 10% off peak demand?', 'Forecast the next 3 months', 'Is there idle load at night?'] } %}
+
+<div class="grid g3">
+  <div class="card chat span2" data-chat data-url="{{ url_for('api.chat', site_id=s.id) }}">
+    <div class="chat-log">
+      {% if not history %}
+        <div class="empty chat-empty">
+          <div class="big">🤖</div>
+          <h2>Ask WattWise AI about {{ s.name }}</h2>
+          <p>I analyse your actual readings, equipment and {{ 'rooms' if s.sector in ('hospitality','hostel') else 'machines' if s.sector == 'industry' else 'appliances' }},
+             then explain what I find with the numbers behind it.</p>
+        </div>
+      {% endif %}
+      {% for m in history %}
+        {% if m.role == 'user' %}<div class="msg user">{{ m.content }}</div>
+        {% else %}
+          <div class="msg assistant"><div class="md">{{ m.content }}</div>
+            {% if m.tools %}<div class="tools">{% for t in m.tools %}<span class="badge ai">⚙ {{ t | replace('_', ' ') }}</span>{% endfor %}</div>{% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <form class="chat-input">
+      <textarea placeholder="Ask about your consumption, bills, anomalies, forecasts, what-ifs…" aria-label="Message" maxlength="2000"></textarea>
+      <button class="btn primary">Send</button>
+    </form>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <h3>💬 Try asking</h3>
+      <div class="suggestions">{% for p in prompts[s.sector] %}<button class="suggestion" type="button">{{ p }}</button>{% endfor %}</div>
+    </div>
+    <div class="card">
+      <h3>How it works</h3>
+      <p class="muted" style="font-size:.9rem">WattWise AI runs on <b>Claude</b>. It doesn't guess numbers: for each question it calls WattWise's
+        analysis tools (breakdowns, anomaly detection, forecasting, what-if simulation, bill calculation) on this site's data,
+        then explains the results. The ⚙ chips under each answer show which tools it used.</p>
+      <div class="ai-status"><span class="dot {{ 'on' if ai_enabled else 'off' }}"></span>
+        {{ 'Claude connected' if ai_enabled else 'Offline analyst: add ANTHROPIC_API_KEY to .env for the full AI' }}</div>
+      {% if history %}<button class="btn sm" style="margin-top:.8rem" data-clear-chat="{{ url_for('api.clear_chat', site_id=s.id) }}">🧹 Clear conversation</button>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

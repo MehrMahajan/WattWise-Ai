@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Add a site{% endblock %}
+{% block content %}
+<div class="topbar"><div><div class="crumbs">New site</div><h1 style="margin:0">Add a site</h1></div></div>
+<div class="card" style="max-width:720px">
+  <form method="get" style="margin-bottom:1.2rem">
+    <label>Sector</label>
+    <div class="sector-pick" style="grid-template-columns:repeat(4,1fr)">
+      {% for key, sec in SECTORS.items() %}
+        <label><input type="radio" name="sector" value="{{ key }}" {{ 'checked' if sector == key }} onchange="this.form.submit()"><span>{{ sec.icon }} {{ sec.label }}</span></label>
+      {% endfor %}
+    </div>
+  </form>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="sector" value="{{ sector }}">
+    <div class="row">
+      <div><label for="name">Site name</label><input id="name" name="name" required placeholder="{{ {'home':'My Home','hospitality':'Hotel Sea Breeze','hostel':'Boys Hostel Block A','industry':'Unit 2 – Pune'}[sector] }}"></div>
+      <div><label for="city">City</label><input id="city" name="city" placeholder="e.g. Pune"></div>
+    </div>
+    <div class="row">
+      <div><label for="occupants">{{ SECTORS[sector].occupants_label }}</label><input id="occupants" name="occupants" type="number" min="0" step="1"></div>
+      <div><label for="budget">Monthly budget (optional)</label><input id="budget" name="budget" type="number" min="0" step="any"></div>
+      {% if sector in ('industry', 'hospitality') %}
+      <div><label for="contract_kw">Contract demand, kW (optional)</label><input id="contract_kw" name="contract_kw" type="number" min="0" step="any"></div>
+      {% endif %}
+    </div>
+    <p class="hint">A standard {{ SECTORS[sector].label | lower }} tariff is applied. You can edit the slabs, fixed charge, demand charge and tax later in Settings.</p>
+    <button class="btn primary">Create site</button>
+  </form>
+</div>
+{% endblock %}

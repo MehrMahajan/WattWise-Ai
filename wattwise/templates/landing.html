@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Smart energy management{% endblock %}
+{% block public %}
+<section class="hero">
+  <div>
+    <span class="pill">⚡ AI-powered energy management</span>
+    <h1>Know where every unit goes.<br><span class="g">Cut the bill with AI.</span></h1>
+    <p class="lead">WattWise AI analyses your real electricity data for homes, hotels, hostels and factories.
+      It finds what is driving consumption, catches waste early, predicts next month's bill and tells you
+      exactly what to fix, with the savings worked out.</p>
+    <div class="cta">
+      <a class="btn grad" href="{{ url_for('auth.register') }}">Start free →</a>
+      <a class="btn" href="{{ url_for('auth.login') }}">Try the demo account</a>
+    </div>
+    <p class="muted" style="margin-top:1rem;font-size:.85rem">Demo login: <code>demo@wattwise.app</code> / <code>demo1234</code></p>
+  </div>
+  <div class="hero-card">
+    <div class="muted" style="font-size:.8rem;margin-bottom:.6rem">🤖 WattWise AI · Hotel Sea Breeze</div>
+    <div class="q">Why was our bill so high in November?</div>
+    <div class="a">
+      <b>Consumption rose 23%</b> to 18,940 kWh. Three things drove it:<br>
+      • <b>Vacant rooms on Floor 3</b> averaged 210 kWh each, which means ACs were left running.<br>
+      • <b>Room 305</b> used 2.4× a typical occupied room.<br>
+      • Laundry ran 14 h/day instead of 8.<br><br>
+      Key-card energy savers would save about <b>₹21,400/month</b>, with a 5-month payback.
+      <div style="margin-top:.6rem;display:flex;gap:.3rem;flex-wrap:wrap">
+        <span class="badge ai">⚙ get anomalies</span><span class="badge ai">⚙ get breakdown</span><span class="badge ai">⚙ run what if</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="sectors">
+  <h2 class="big">Built for four very different buildings</h2>
+  <p class="center">Choose your sector. Each one gets its own dashboard, analytics and AI advice.</p>
+  <div class="grid g4">
+    {% set sector_points = {
+      'home': ['Appliance-wise consumption', 'Slab-based bill estimates', 'Budget alerts & forecasts', 'Personal saving tips'],
+      'hospitality': ['Room & floor monitoring', 'Occupied vs vacant rooms', 'HVAC, lighting, laundry analysis', 'Monthly hotel energy reports'],
+      'hostel': ['Floor-wise & room-wise usage', 'Common-area tracking', 'Outlier room detection', 'Hostel electricity reports'],
+      'industry': ['Machine-wise energy', 'kWh per unit produced', 'Peak demand & load profile', 'Machine optimisation (VFD, leaks)'] } %}
+    {% for key, sec in SECTORS.items() %}
+      <a class="card sector-card" href="{{ url_for('auth.register', sector=key) }}">
+        <div class="emoji">{{ sec.icon }}</div>
+        <h3 style="margin-top:.5rem">{{ sec.label }}</h3>
+        <p class="muted" style="font-size:.9rem">{{ sec.tagline }}</p>
+        <ul>{% for p in sector_points[key] %}<li>{{ p }}</li>{% endfor %}</ul>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section" style="background:var(--surface);border-block:1px solid var(--border)">
+  <h2 class="big">AI that works with your actual numbers</h2>
+  <p class="center">The assistant doesn't guess. It calls WattWise's analysis engine on your data and explains the results,
+    so every figure it gives you can be traced back.</p>
+  <div class="grid g3">
+    {% for icon, title, text in [
+      ('🔎', 'Finds the real causes', 'Breaks consumption down by device, category, room, floor and machine to show what is driving your bill.'),
+      ('🚨', 'Detects anomalies', 'Spikes, rooms far above their peers, vacant rooms consuming, night-time base load, and energy per unit produced getting worse.'),
+      ('📈', 'Predicts bills', 'Trend and seasonality forecast with a confidence range, plus a budget alert telling you the unit limit that keeps you under budget.'),
+      ('💡', 'Recommends with ROI', 'Every suggestion shows kWh saved, money saved per month, cost, payback period and CO₂ avoided.'),
+      ('🧪', 'What-if simulator', 'Ask "what if the AC ran 2 hours less?" or move the sliders yourself to see the bill change instantly.'),
+      ('📑', 'Automatic reports', 'One click produces a printable monthly report with an AI-written executive summary.')] %}
+      <div class="card feature"><div class="emoji">{{ icon }}</div><h3 style="margin-top:.4rem">{{ title }}</h3><p class="muted" style="margin:0">{{ text }}</p></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <h2 class="big">Up and running in three steps</h2>
+  <div class="grid g3 steps" style="margin-top:2rem">
+    <div class="card"><h3>Add your site</h3><p class="muted" style="margin:0">Pick your sector. Add appliances, rooms, floors or machines. Bulk-add 20 rooms in one go.</p></div>
+    <div class="card"><h3>Enter or import readings</h3><p class="muted" style="margin:0">Type monthly meter readings or import a CSV. Factories can upload a 15-minute load profile.</p></div>
+    <div class="card"><h3>Ask WattWise AI</h3><p class="muted" style="margin:0">Get the diagnosis, the forecast and a ranked action plan, then track your score as it improves.</p></div>
+  </div>
+  <div style="text-align:center;margin-top:2.5rem"><a class="btn grad" href="{{ url_for('auth.register') }}">Create your free account →</a></div>
+</section>
+
+<footer class="site-foot">
+  <span>⚡ WattWise AI: smart energy management for homes, hospitality, hostels and industry.</span>
+  <span>Built with Python, Flask and Claude.</span>
+</footer>
+{% endblock %}
