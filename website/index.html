@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WattWise AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  product website for a college project: confident, clean, like a shipped SaaS launch page
+   IDEA   the WattWise app itself: its navy sidebar, emerald accent and white cards become the site
+   PICTURE the real dashboard in a browser window across the first screen; real screens in every section
+   COLOUR navy field #0b1324 for hero and footer, white/near-black ground, emerald #10b981 lead, amber #f59e0b for the one warning
+   TYPE   Inter 800 titles, Inter 400/600 body (the app's own face)
+   LAYOUT hero: title and figures across the top, browser window full width beneath; sections alternate text beside screen; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f5f7fb,#0a0f1c);--card:light-dark(#ffffff,#111827);--ink:light-dark(#0f172a,#e6ebf5);--muted:light-dark(#526075,#9aa6bc);--line:light-dark(#e2e8f0,#1f2a40);--em:#10b981;--em-ink:light-dark(#047857,#34d399);--amber:#f59e0b;--navy:#0b1324;--tint:light-dark(#e8f8f1,#0f2a22)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:var(--em-ink)}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.2vw,56px);font-weight:800}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.nav{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:12px max(5vw,16px);border-bottom:1px solid #1b2742}
+.nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:#fff;text-decoration:none}
+.mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#10b981,#14b8a6 50%,#f59e0b);display:grid;place-items:center}
+.links{display:flex;gap:4px 18px;flex-wrap:wrap;margin-left:auto}
+.links a{color:#c9d2e3;text-decoration:none;font-size:14px;font-weight:500;padding:6px 0}
+.links a:hover{color:#fff}
+.hero{background:var(--navy);color:#fff;padding-bottom:0}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end}
+.lead{font-size:18px;color:#c3cde0;margin-top:18px;max-width:38em}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
+.fig-n{font-size:clamp(34px,4vw,46px);font-weight:800;color:var(--em);line-height:1;white-space:nowrap}
+.fig-l{font-size:14px;color:#a9b4c8;margin-top:4px}
+.window{margin-top:clamp(28px,4vw,48px);border-radius:14px 14px 0 0;background:#1a2438;padding:10px 10px 0;box-shadow:0 -1px 0 #2a3753 inset}
+.bar{display:flex;align-items:center;gap:7px;padding:2px 6px 10px}
+.bar i{width:11px;height:11px;border-radius:50%;background:#ef6b6b}
+.bar i:nth-child(2){background:#f2c14e}
+.bar i:nth-child(3){background:#4ccf7f}
+.url{margin-left:12px;flex:1;background:#0f1729;color:#8fa0bd;font-size:13px;border-radius:7px;padding:5px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.window img{border-radius:8px 8px 0 0;cursor:zoom-in}
+.problems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.problems p,.muted{color:var(--muted)}
+.problems h3{margin-bottom:6px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 56px;align-items:end;margin-bottom:36px}
+.head p{color:var(--muted);font-size:17px}
+.sectors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.shot{border-radius:10px;border:1px solid var(--line);background:#fff;cursor:zoom-in;width:100%;object-fit:cover;object-position:top}
+.sectors .shot{aspect-ratio:4/5}
+.sectors h3{margin:16px 0 8px}
+ul.ticks{margin:0;padding:0;list-style:none;color:var(--muted);font-size:15px}
+ul.ticks li{padding-left:20px;position:relative;margin:4px 0}
+ul.ticks li::before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--em)}
+.alt{background:var(--card);border-block:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,4vw,56px);align-items:center}
+.route{position:relative;margin-top:28px}
+.stop{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding-bottom:24px;position:relative}
+.stop:not(:last-child)::after{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:color-mix(in srgb,var(--em) 40%,transparent)}
+.dot{width:44px;height:44px;border-radius:50%;background:var(--em);color:#fff;font-weight:800;display:grid;place-items:center;font-size:18px}
+.stop p{color:var(--muted);font-size:15px;margin-top:3px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tools span{font-size:13px;font-weight:600;color:var(--em-ink);background:var(--tint);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);gap:20px;align-items:start}
+.pair .shot{aspect-ratio:3/4}
+.rules{width:100%;border-collapse:collapse;font-size:15px}
+.rules th{text-align:left;font-weight:700;padding:10px 0 6px;color:var(--em-ink);vertical-align:top;white-space:nowrap;padding-right:14px}
+.rules td{padding:10px 0 6px;color:var(--muted);border-bottom:1px solid var(--line)}
+.rules tr:first-child th,.rules tr:first-child td{padding-top:0}
+.duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.cap{margin-top:12px;font-size:15px;color:var(--muted)}
+.cap b{color:var(--ink)}
+.save{color:var(--em-ink);font-weight:700;white-space:nowrap}
+.arch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px;position:relative}
+.layer{position:relative}
+.layer:not(:last-child)::after{content:"";position:absolute;right:-28px;top:50%;width:20px;height:20px;transform:translateY(-50%) rotate(45deg);border-top:3px solid var(--em);border-right:3px solid var(--em)}
+.layer h3{margin-bottom:6px}
+.ai-layer{margin:28px 0 0;background:var(--tint);border-radius:16px;padding:18px 22px;display:flex;gap:8px 18px;flex-wrap:wrap;align-items:baseline}
+.status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.done{background:var(--tint);border-color:transparent}
+.todo{background:light-dark(#fff6e0,#2a2110);border-color:transparent}
+.status h3{margin-bottom:10px}
+.todo ul.ticks li::before{background:var(--amber)}
+.plan{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 16px;font-size:15px}
+.plan b{white-space:nowrap}
+.plan span{color:var(--muted)}
+.foot{background:var(--navy);color:#c9d2e3}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:end}
+.foot h2{color:#fff}
+.names{font-size:20px;font-weight:700;color:#fff;margin-top:6px}
+.small{font-size:13px;color:#8896ad;margin-top:14px}
+.zoom{position:fixed;inset:0;background:rgba(5,10,20,.86);display:none;align-items:center;justify-content:center;padding:24px;z-index:20;cursor:zoom-out}
+.zoom.on{display:flex}
+.zoom img{max-height:92vh;width:auto;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+@media(prefers-reduced-motion:no-preference){.window{animation:rise .7s ease-out both}@keyframes rise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}}
+@media(max-width:980px){.sectors{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.pair .rulebox{grid-column:1/-1}.arch{grid-template-columns:repeat(2,minmax(0,1fr))}.layer:nth-child(2)::after{display:none}}
+@media(max-width:760px){.hero-top,.head,.split,.duo,.status,.foot .wrap,.problems{grid-template-columns:minmax(0,1fr)}.links{display:none}}
+@media(max-width:600px){.sectors,.pair,.arch{grid-template-columns:minmax(0,1fr)}.layer::after{display:none}.lead{font-size:17px}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="#top"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></span>WattWise AI</a>
+  <div class="links"><a href="#sectors">Sectors</a><a href="#ai">AI assistant</a><a href="#features">Features</a><a href="#tech">Technology</a><a href="#status">Status</a></div>
+</div></nav>
+
+<header class="band hero" id="top"><div class="wrap">
+  <div class="hero-top">
+    <div>
+      <h1>Know where every unit of electricity goes, and cut the bill with AI</h1>
+      <p class="lead">WattWise AI is a smart energy management platform for homes, hotels, hostels and factories. It finds what drives the bill, catches waste early, predicts next month's cost and recommends fixes with the savings worked out.</p>
+    </div>
+    <div class="figs">
+      <div><div class="fig-n">4</div><div class="fig-l">sectors, each with its own dashboard</div></div>
+      <div><div class="fig-n">9</div><div class="fig-l">analysis tools the AI can use</div></div>
+      <div><div class="fig-n">15</div><div class="fig-l">pages in the web app</div></div>
+      <div><div class="fig-n">53</div><div class="fig-l">automated tests passing</div></div>
+    </div>
+  </div>
+  <div class="window">
+    <div class="bar"><i></i><i></i><i></i><span class="url">wattwise · Main dashboard</span></div>
+    <img src="img/dashboard.jpg" alt="WattWise AI main dashboard showing four sites with consumption, bills, savings and efficiency scores" width="1600" height="1000">
+  </div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <div class="head"><h2>An electricity bill says how much, never why</h2><p>One number arrives every month. WattWise turns it into causes, warnings and actions.</p></div>
+  <div class="problems">
+    <div><h3>No breakdown</h3><p>The bill shows total units, not which appliance, room or machine used them.</p></div>
+    <div><h3>Waste stays invisible</h3><p>Vacant rooms with the AC on, idle machines at night, corridor lights on 24 hours.</p></div>
+    <div><h3>No way to plan</h3><p>Nobody knows next month's bill, or whether a change will actually pay back.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="sectors"><div class="wrap">
+  <div class="head"><h2>One platform, four very different buildings</h2><p>A home, a hotel, a hostel and a factory use electricity differently, so each sector gets the analysis that matters to it.</p></div>
+  <div class="sectors" id="sector-cards"></div>
+</div></section>
+
+<section class="band" id="ai"><div class="wrap split">
+  <div>
+    <h2>An AI assistant that answers with your real numbers</h2>
+    <p class="muted" style="margin-top:14px;font-size:17px">The AI never guesses figures. Claude chooses which analysis tools to run, the Python engine calculates on the site's own data, and Claude explains the result.</p>
+    <div class="route">
+      <div class="stop"><div class="dot">1</div><div><h3>Ask in plain English</h3><p>"Which rooms use unusually high energy?"</p></div></div>
+      <div class="stop"><div class="dot">2</div><div><h3>Claude chooses tools</h3><div class="tools" id="tools"></div></div></div>
+      <div class="stop"><div class="dot">3</div><div><h3>The engine runs on your data</h3><p>Exact calculations with the site's tariff, readings and equipment.</p></div></div>
+      <div class="stop"><div class="dot">4</div><div><h3>An explained answer</h3><p>Every number is traceable, and the answer shows which tools were used.</p></div></div>
+    </div>
+  </div>
+  <img class="shot" src="img/assistant.jpg" alt="AI assistant answering which hotel rooms use unusually high energy" width="1489" height="1345" style="object-fit:contain">
+</div></section>
+
+<section class="band alt" id="features"><div class="wrap">
+  <div class="head"><h2>Detects waste, then ranks fixes by money saved</h2><p>Every alert states the numbers behind it. Every recommendation shows kWh saved, money saved per month, cost, payback and CO₂ avoided.</p></div>
+  <div class="pair">
+    <img class="shot" src="img/hotel_anomalies.jpg" alt="Unusual consumption alerts for Hotel Sea Breeze" width="1102" height="1500">
+    <img class="shot" src="img/hotel_recs.jpg" alt="Top recommendations ranked by monthly saving" width="1102" height="1500">
+    <div class="card rulebox">
+      <h3 style="margin-bottom:14px">How it decides</h3>
+      <table class="rules"><tbody id="rules"></tbody></table>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="head"><h2>Try a change before spending money</h2><p>Move a slider and the bill updates instantly, using the real tariff slabs. Nothing is saved until you decide.</p></div>
+  <div class="duo">
+    <div>
+      <img class="shot" src="img/whatif.jpg" alt="What-if simulator with sliders and monthly saving" width="1600" height="640" style="object-fit:contain">
+      <p class="cap"><b>What-if simulator.</b> AC 2 °C warmer, fewer AC hours and LED tubes: <span class="save">₹2,753/month saved</span>, a 37.6% lower bill for the sample home.</p>
+      <p class="cap"><b>Forecast with a range.</b> A trend and seasonality model predicts the next three months with an 80% range, and warns before a bill goes over budget.</p>
+    </div>
+    <div>
+      <img class="shot" src="img/report.jpg" alt="Monthly energy report with executive summary" width="1600" height="1007" style="object-fit:contain">
+      <p class="cap"><b>One-click monthly report</b> with an AI-written executive summary, issues and actions. It prints to PDF.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="tech"><div class="wrap">
+  <div class="head"><h2>How it's built</h2><p>A Python web app with a separate, fully tested analysis engine, so every number can be checked.</p></div>
+  <div class="arch" id="arch"></div>
+  <div class="ai-layer"><h3>Claude AI layer</h3><span class="muted">calls the analysis engine through tool use, with an offline analyst when no API key is set</span></div>
+  <p class="muted" style="margin-top:22px"><b style="color:var(--ink)">Data model:</b> user → site (home, hotel, hostel or factory) → areas, devices, monthly readings, sub-meter readings and a 15-minute load profile.</p>
+</div></section>
+
+<section class="band" id="status"><div class="wrap">
+  <div class="head"><h2>What's done and what's next</h2><p>The full application works today with sample data. Final submission is on 16 December.</p></div>
+  <div class="status">
+    <div class="card done"><h3>Done</h3><ul class="ticks" id="done"></ul></div>
+    <div class="card todo"><h3>Remaining</h3><ul class="ticks" id="todo"></ul></div>
+    <div class="card"><h3>Plan to submission</h3><div class="plan" id="plan"></div></div>
+  </div>
+</div></section>
+
+<footer class="band foot"><div class="wrap">
+  <div><h2>Thank you</h2><p class="lead" style="margin-top:10px">Questions are welcome. A live demo of the working app is available.</p></div>
+  <div><div class="muted" style="color:#a9b4c8">Presented by</div><div class="names">Mehr Mahajan · Mansahej Preet Kaur</div>
+    <p class="small">Screenshots are from the working WattWise AI app using sample demo data. Built with Python, Flask, SQLite, Chart.js and Claude.</p></div>
+</div></footer>
+
+<div class="zoom" id="zoom" role="dialog" aria-label="Enlarged screenshot"><img id="zoom-img" alt=""></div>
+
+<script>
+{
+  const sectors = [
+    ["Home", "home_tall", "Green Park Home: consumption, bill and forecast", ["Appliance-wise usage", "Bills with real slab rates", "Forecast and budget alert"]],
+    ["Hospitality", "hotel_heatmap", "Hotel room heatmap by floor", ["Room and floor heatmap", "Occupied vs vacant rooms", "Common areas and floor comparison"]],
+    ["Hostels", "hostel_heatmap", "Hostel floor and room heatmap", ["Floor-wise and room-wise usage", "Washrooms, mess, common room", "Rooms far above normal"]],
+    ["Industry", "factory_stack", "Factory energy vs production and load profile", ["Machine-wise energy", "kWh per unit produced", "Peak demand vs contract limit"]],
+  ];
+  const tools = ["overview", "history", "breakdown", "anomalies", "forecast", "recommendations", "what-if", "peak demand", "bill"];
+  const rules = [
+    ["Spike", "more than 20% above the 3-month average"],
+    ["Outlier room", "more than 1.5× the median of similar rooms"],
+    ["Vacant room", "more than 30% of an occupied room's usage"],
+    ["Factory", "kWh per unit up over 10%, or peak above 90% of contract"],
+    ["Savings", "priced at the real slab rate; payback = cost ÷ monthly saving"],
+  ];
+  const arch = [
+    ["Browser", "Jinja pages, Chart.js graphs, light and dark mode, works on phones"],
+    ["Flask app", "Login, CSRF protection, per-user data, 15 pages and a JSON API"],
+    ["Analysis engine", "Tariffs, anomalies, forecast, recommendations with ROI, what-if"],
+    ["SQLite", "One data model shared by all four sectors"],
+  ];
+  const done = ["Web app with login and four sector dashboards", "Analysis engine: anomalies, forecast, ROI", "AI assistant with 9 tools and offline mode", "What-if simulator and printable reports", "53 automated tests passing"];
+  const todo = ["Connect the live Claude API key and test real answers", "Collect real hostel data: bills, room survey, sub-meters", "Hostel features: survey import, floor leaderboard", "Move to a permanent folder and back up on GitHub", "Final report and demo rehearsal"];
+  const plan = [["4–6 Dec", "Real data and live API"], ["7–10 Dec", "Hostel features"], ["11–13 Dec", "Testing and report"], ["14–15 Dec", "Demo rehearsal"], ["16 Dec", "Final submission"]];
+
+  const $ = (id) => document.getElementById(id);
+  $("sector-cards").innerHTML = sectors.map(([t, img, alt, pts]) =>
+    `<article class="card"><img class="shot" src="img/${img}.jpg" alt="${alt}" loading="lazy"><h3>${t}</h3><ul class="ticks">${pts.map((p) => `<li>${p}</li>`).join("")}</ul></article>`).join("");
+  $("tools").innerHTML = tools.map((t) => `<span>${t}</span>`).join("");
+  $("rules").innerHTML = rules.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join("");
+  $("arch").innerHTML = arch.map(([h, d]) => `<div class="card layer"><h3>${h}</h3><p class="muted" style="font-size:15px">${d}</p></div>`).join("");
+  $("done").innerHTML = done.map((d) => `<li>${d}</li>`).join("");
+  $("todo").innerHTML = todo.map((d) => `<li>${d}</li>`).join("");
+  $("plan").innerHTML = plan.map(([d, t]) => `<b>${d}</b><span>${t}</span>`).join("");
+
+  const zoom = $("zoom"), zimg = $("zoom-img");
+  document.addEventListener("click", (e) => {
+    const img = e.target.closest(".shot, .window img");
+    if (img) { zimg.src = img.src; zimg.alt = img.alt; zoom.classList.add("on"); return; }
+    if (e.target.closest("#zoom")) zoom.classList.remove("on");
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") zoom.classList.remove("on"); });
+}
+</script>
+</body>
+</html>
