@@ -152,6 +152,7 @@ wattwise-ai/
 │   ├── views.py           # pages and forms
 │   ├── api.py             # JSON endpoints: chat, what-if, AI report
 │   ├── ai.py              # Claude tool-use loop + offline analyst
+│   ├── filters.py        # number and date formatting
 │   ├── engine/            # analysis engine (no Flask, fully tested)
 │   │   ├── tariff.py      # slab bills, fixed/demand charges, tax, budget inverse
 │   │   ├── categories.py  # device recognition, usage limits, upgrade options
