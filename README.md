@@ -144,6 +144,7 @@ user → site (home | hospitality | hostel | industry)
 ```
 wattwise-ai/
 ├── run.py                 # starts the web server
+├── .github/               # GitHub Actions workflow that runs the tests
 ├── seed.py                # demo data for all four sectors
 ├── requirements.txt
 ├── .env.example           # settings template (copy to .env)
