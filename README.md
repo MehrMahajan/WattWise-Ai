@@ -181,6 +181,7 @@ wattwise-ai/
 - [x] Analysis engine: anomalies, forecast, recommendations with ROI
 - [x] AI assistant with 9 tools and offline mode
 - [x] What-if simulator and printable reports
+- [x] Automated tests that run on every push with GitHub Actions
 - [ ] Connect and test the live Claude API
 - [ ] Real data from our own hostel (bills, room survey, sub-meters)
 - [ ] **Bill scan:** upload a photo of an electricity bill; AI reads the state, units and tariff
