@@ -46,6 +46,8 @@ One platform with a dashboard built for each sector, an analysis engine that cal
 - **📥 Data import:** CSV import for monthly readings and load profiles; sub-meter readings per room or machine
 - **🔒 Security:** hashed passwords, CSRF protection, per-user data isolation
 - **🌓 Light and dark mode**, works on phones
+- **Offline mode :** works without an API key , using the built-in offline analyst
+
 
 ---
 
