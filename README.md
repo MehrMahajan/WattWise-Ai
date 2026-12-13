@@ -201,6 +201,6 @@ wattwise-ai/
 | Name | Role |
 |---|---|
 | **Mehr Mahajan** | Developer & presenter |
-| **Mansahej Preet Kaur** | Developer & presenter |
+| **Mansehajpreet Kaur** | Developer & presenter |
 
 > Built as a college project, 2026. The demo account uses sample data.
