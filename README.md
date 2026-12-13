@@ -178,7 +178,7 @@ wattwise-ai/
 | Database | SQLite |
 | Frontend | HTML (Jinja), CSS, JavaScript, Chart.js |
 | AI | Anthropic Claude API (tool use) |
-| Testing | pytest (53 tests) |
+| Testing | pytest (64 tests) |
 | Version control | Git and GitHub |
 
 ---
