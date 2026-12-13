@@ -47,6 +47,7 @@ One platform with a dashboard built for each sector, an analysis engine that cal
 - **🔒 Security:** hashed passwords, CSRF protection, per-user data isolation
 - **🌓 Light and dark mode**, works on phones
 - **Offline mode :** works without an API key , using the built-in offline analyst
+- **Four sectors : ** home, hospitality, hostels and insdustry in one platform 
 
 
 ---
