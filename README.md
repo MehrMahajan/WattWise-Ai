@@ -86,6 +86,7 @@ Without an API key, an **offline analyst** answers common questions from the sam
 | Outlier room | above 1.5× the median of similar rooms |
 | Efficiency score | 100 − issue penalties − rising-trend penalty − above-benchmark penalty |
 | CO₂ | kWh × 0.71 kg (Indian grid average) |
+| Energy intensity | kWh per occupied room, per resident or per unit produced |
 
 ---
 
