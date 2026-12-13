@@ -174,6 +174,7 @@ wattwise-ai/
 | Layer | Technology |
 |---|---|
 | Backend | Python, Flask |
+| Charts | Chart.js
 | Database | SQLite |
 | Frontend | HTML (Jinja), CSS, JavaScript, Chart.js |
 | AI | Anthropic Claude API (tool use) |
