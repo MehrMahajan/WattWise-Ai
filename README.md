@@ -176,6 +176,7 @@ wattwise-ai/
 | Frontend | HTML (Jinja), CSS, JavaScript, Chart.js |
 | AI | Anthropic Claude API (tool use) |
 | Testing | pytest (53 tests) |
+| Version control | Git and GitHub |
 
 ---
 
