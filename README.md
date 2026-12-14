@@ -46,6 +46,9 @@ One platform with a dashboard built for each sector, an analysis engine that cal
 - **📥 Data import:** CSV import for monthly readings and load profiles; sub-meter readings per room or machine
 - **🔒 Security:** hashed passwords, CSRF protection, per-user data isolation
 - **🌓 Light and dark mode**, works on phones
+- **Offline mode :** works without an API key , using the built-in offline analyst
+- **Four sectors : ** home, hospitality, hostels and insdustry in one platform 
+
 
 ---
 
@@ -83,6 +86,7 @@ Without an API key, an **offline analyst** answers common questions from the sam
 | Outlier room | above 1.5× the median of similar rooms |
 | Efficiency score | 100 − issue penalties − rising-trend penalty − above-benchmark penalty |
 | CO₂ | kWh × 0.71 kg (Indian grid average) |
+| Energy intensity | kWh per occupied room, per resident or per unit produced |
 
 ---
 
@@ -142,6 +146,7 @@ user → site (home | hospitality | hostel | industry)
 ```
 wattwise-ai/
 ├── run.py                 # starts the web server
+├── .github/               # GitHub Actions workflow that runs the tests
 ├── seed.py                # demo data for all four sectors
 ├── requirements.txt
 ├── .env.example           # settings template (copy to .env)
@@ -152,6 +157,7 @@ wattwise-ai/
 │   ├── views.py           # pages and forms
 │   ├── api.py             # JSON endpoints: chat, what-if, AI report
 │   ├── ai.py              # Claude tool-use loop + offline analyst
+│   ├── filters.py        # number and date formatting
 │   ├── engine/            # analysis engine (no Flask, fully tested)
 │   │   ├── tariff.py      # slab bills, fixed/demand charges, tax, budget inverse
 │   │   ├── categories.py  # device recognition, usage limits, upgrade options
@@ -168,10 +174,12 @@ wattwise-ai/
 | Layer | Technology |
 |---|---|
 | Backend | Python, Flask |
+| Charts | Chart.js
 | Database | SQLite |
 | Frontend | HTML (Jinja), CSS, JavaScript, Chart.js |
 | AI | Anthropic Claude API (tool use) |
-| Testing | pytest (53 tests) |
+| Testing | pytest (64 tests) |
+| Version control | Git and GitHub |
 
 ---
 
@@ -181,6 +189,7 @@ wattwise-ai/
 - [x] Analysis engine: anomalies, forecast, recommendations with ROI
 - [x] AI assistant with 9 tools and offline mode
 - [x] What-if simulator and printable reports
+- [x] Automated tests that run on every push with GitHub Actions
 - [ ] Connect and test the live Claude API
 - [ ] Real data from our own hostel (bills, room survey, sub-meters)
 - [ ] **Bill scan:** upload a photo of an electricity bill; AI reads the state, units and tariff
@@ -196,6 +205,6 @@ wattwise-ai/
 | Name | Role |
 |---|---|
 | **Mehr Mahajan** | Developer & presenter |
-| **Mansahej Preet Kaur** | Developer & presenter |
+| **Mansehajpreet Kaur** | Developer & presenter |
 
 > Built as a college project, 2026. The demo account uses sample data.

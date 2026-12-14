@@ -25,6 +25,7 @@ def site():
     ("get_peak_demand", {}), ("calculate_bill", {"units": 250, "peak_kw": None, "budget": 2000}),
 ])
 def test_every_tool_runs(site, name, args):
+    """Each of the 9 AI tools runs on sample data without crashing."""
     import json
     json.dumps(ai.run_tool(name, args, site, engine.snapshot(site)), default=str)
 
